@@ -1,32 +1,21 @@
 ---
-import "@fontsource-variable/inter";
-import Layout from "../components/Layout.astro";
+// En producción redirige nginx y esta página no llega a verse.
 ---
 
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>dazalez.dev</title>
+    <title>David González</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      const lang = navigator.languages.map((l) => l.slice(0, 2)).find((l) => l === 'es' || l === 'en');
+      location.replace(`/${lang ?? 'en'}/`);
+    </script>
   </head>
   <body>
-    <Layout />
+    <p><a href="/es/" lang="es">Español</a></p>
+    <p><a href="/en/">English</a></p>
   </body>
 </html>
-
-<style is:global>
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
-  *:not(dialog) {
-    margin: 0;
-  }
-
-  html {
-    font-family: "Inter Variable", system-ui, sans-serif;
-    scroll-behavior: smooth;
-  }
-</style>

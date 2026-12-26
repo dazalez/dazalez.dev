@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, ui, type Lang } from '../i18n';
+
+const { lang, post } = Astro.props as { lang: Lang; post: CollectionEntry<'blog'> };
+const { category, pubDate, draft } = post.data;
+---
+
+<div>
+  <span>{category}</span>
+  <time datetime={pubDate.toISOString().slice(0, 10)}>{formatDate(lang, pubDate)}</time>
+  {draft && <strong>{ui[lang].blog.draft}</strong>}
+</div>
+
+<style>
+  div { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.9rem; color: var(--muted); }
+  span { color: var(--accent); font-weight: 650; }
+  strong { padding-inline: 0.5rem; border-radius: 99px; background: var(--green); color: var(--deep); font-weight: 650; }
+</style>

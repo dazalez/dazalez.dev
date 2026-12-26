@@ -1,0 +1,90 @@
+---
+import { experience } from '../data/experience';
+import { site } from '../data/site';
+import { href, ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** URL de esta misma página en el otro idioma */
+  alternate: string;
+}
+const { lang, alternate } = Astro.props;
+const t = ui[lang];
+const other = lang === 'es' ? 'en' : 'es';
+const links = [
+  ...(experience.length ? [{ href: href(lang, '#experience'), label: t.nav.experience }] : []),
+  { href: href(lang, '#projects'), label: t.nav.projects },
+  { href: href(lang, 'blog/'), label: t.nav.blog },
+  { href: href(lang, '#contact'), label: t.nav.contact },
+];
+---
+
+<header class="wrap">
+  <a class="brand" href={href(lang)}>{site.domain}</a>
+  <nav aria-label={t.mainNav}>
+    {links.map((link) => <a href={link.href}>{link.label}</a>)}
+  </nav>
+  <div class="controls">
+    <a href={alternate} lang={other} hreflang={other}>{t.switchLabel}</a>
+    <button
+      type="button"
+      id="theme"
+      aria-label={t.theme.system}
+      title={t.theme.system}
+      data-system={t.theme.system}
+      data-light={t.theme.light}
+      data-dark={t.theme.dark}
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="system" d="M3 4h18v12H3zM8 20h8M12 16v4" />
+        <path class="light" d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        <path class="dark" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<script>
+  // Sin `data-theme` en <html> manda el sistema; Layout.astro lo restaura al cargar.
+  const next = { system: 'light', light: 'dark', dark: 'system' } as const;
+  type Theme = keyof typeof next;
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>('#theme')!;
+  const current = () => (root.dataset.theme ?? 'system') as Theme;
+
+  const updateLabel = () => {
+    const label = button.dataset[current()]!;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+  };
+  updateLabel();
+
+  button.addEventListener('click', () => {
+    const theme = next[current()];
+    if (theme === 'system') {
+      delete root.dataset.theme;
+      localStorage.removeItem('theme');
+    } else {
+      root.dataset.theme = theme;
+      localStorage.setItem('theme', theme);
+    }
+    updateLabel();
+  });
+</script>
+
+<style>
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.75rem; padding-block: 1.25rem; font-size: 0.95rem; font-weight: 550; }
+  a { text-decoration: none; padding-block: 0.5rem; }
+  a:hover { text-decoration: underline; }
+  .brand { font-weight: 750; font-size: 1.05rem; letter-spacing: -0.02em; margin-right: auto; }
+  nav { display: flex; gap: 1.5rem; }
+  .controls { display: flex; align-items: center; gap: 0.75rem; }
+  button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  button path { display: none; }
+  :global(:root:not([data-theme])) .system,
+  :global(:root[data-theme='light']) .light,
+  :global(:root[data-theme='dark']) .dark { display: inline; }
+  @media (max-width: 40rem) {
+    nav { order: 3; width: 100%; flex-wrap: wrap; gap: 0 1.1rem; }
+  }
+</style>

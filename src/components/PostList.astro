@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { postSlug } from '../data/posts';
+import { href, type Lang } from '../i18n';
+import PostMeta from './PostMeta.astro';
+
+interface Props {
+  lang: Lang;
+  posts: CollectionEntry<'blog'>[];
+  heading?: 'h2' | 'h3';
+}
+const { lang, posts, heading: Heading = 'h2' } = Astro.props;
+---
+
+<ul role="list">
+  {
+    posts.map((post) => (
+      <li>
+        <Heading class="title">
+          <a href={href(lang, `blog/${postSlug(post)}/`)}>{post.data.title}</a>
+        </Heading>
+        <p>{post.data.description}</p>
+        <PostMeta lang={lang} post={post} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul { list-style: none; padding: 0; display: grid; gap: 1rem; }
+  li { position: relative; padding: 1.5rem 1.75rem; background: var(--surface); border: 1px solid transparent; border-radius: var(--radius); display: grid; gap: 0.5rem; }
+  li:hover { border-color: var(--accent); }
+  .title { font-size: 1.3rem; font-weight: 650; letter-spacing: -0.02em; }
+  a { text-decoration: none; }
+  a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+  a:focus-visible { outline: none; }
+  a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+  p { color: var(--muted); }
+</style>

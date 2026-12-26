@@ -1,0 +1,43 @@
+---
+import { experience } from '../data/experience';
+import { formatMonth, ui, type Lang } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+---
+
+<section class="section wrap" id="experience">
+  <h2>{t.nav.experience}</h2>
+  <ol role="list">
+    {
+      experience.map((job) => (
+        <li>
+          <div>
+            <h3>{job.role[lang]}</h3>
+            <p class="company">{job.url ? <a href={job.url}>{job.company}</a> : job.company}</p>
+            <p class="dates">
+              {formatMonth(lang, job.start)} – {job.end ? formatMonth(lang, job.end) : t.experience.present}
+            </p>
+          </div>
+          <ul>
+            {job.highlights[lang].map((highlight) => <li>{highlight}</li>)}
+          </ul>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  ol { list-style: none; padding: 0; }
+  ol > li { position: relative; display: grid; grid-template-columns: 2fr 3fr; gap: 0.75rem 2.5rem; padding: 0 0 3rem 2rem; border-left: 2px solid var(--line); }
+  ol > li:last-child { padding-bottom: 0; }
+  ol > li::before { content: ''; position: absolute; left: -0.5rem; top: 0.3rem; width: 0.875rem; height: 0.875rem; border-radius: 50%; background: var(--green); border: 3px solid var(--bg); outline: 2px solid var(--green); }
+  h3 { font-size: 1.2rem; font-weight: 650; }
+  .company { color: var(--accent); font-weight: 600; margin-top: 0.25rem; }
+  .dates { color: var(--muted); font-size: 0.9rem; }
+  ul { max-width: 65ch; padding-left: 1.1rem; }
+  ul li + li { margin-top: 0.5rem; }
+  ul li::marker { color: var(--accent); }
+  @media (max-width: 40rem) { ol > li { grid-template-columns: 1fr; } }
+</style>

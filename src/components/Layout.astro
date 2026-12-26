@@ -1,36 +1,82 @@
 ---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { site } from '../data/site';
+import { ui, type Lang } from '../i18n';
 
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** URL de esta misma página en el otro idioma, si existe */
+  translation?: string;
+  /** URL que elige idioma por el visitante; solo la tiene la portada */
+  xDefault?: string;
+  /** Pide a los buscadores que no indexen la página */
+  noindex?: boolean;
+  /** Fecha de publicación; solo la tienen las entradas del blog */
+  published?: Date;
+  /** Datos estructurados de schema.org */
+  jsonLd?: Record<string, unknown>;
+}
+const { lang, title, description, translation, xDefault, noindex, published, jsonLd } = Astro.props;
+const other = lang === 'es' ? 'en' : 'es';
+const url = new URL(Astro.url.pathname, Astro.site);
+const locales = { es: 'es_ES', en: 'en_US' };
 ---
 
-<div class="layout-container">
-  <h1>dazalez.dev</h1>
-</div>
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {!url.pathname.startsWith('/404') && <link rel="canonical" href={url} />}
+    {translation && <link rel="alternate" hreflang={lang} href={url} />}
+    {translation && <link rel="alternate" hreflang={other} href={new URL(translation, Astro.site)} />}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={new URL(xDefault, Astro.site)} />}
+    <meta property="og:type" content={published ? 'article' : 'website'} />
+    <meta property="og:site_name" content={site.domain} />
+    <meta property="og:locale" content={locales[lang]} />
+    {translation && <meta property="og:locale:alternate" content={locales[other]} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}, ${site.domain}`} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify({ '@context': 'https://schema.org', ...jsonLd }).replace(/</g, '\\u003c')}
+      />
+    )}
+    <script is:inline>
+      const theme = localStorage.getItem('theme');
+      if (theme) document.documentElement.dataset.theme = theme;
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui[lang].skip}</a>
+    <slot name="header" />
+    <main id="main"><slot /></main>
+    <footer class="wrap">
+      <span>© {new Date().getFullYear()} {site.name}</span>
+      <a href={site.github}>GitHub</a>
+    </footer>
+  </body>
+</html>
 
 <style>
-  .layout-container {
-    width: 100vw;
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    /* Gradiente inicial azul-verde */
-    background: linear-gradient(270deg, #007bff, #14e36a);
-    background-size: 400% 400%;
-
-    /* Animación suave */
-    animation: gradient-shift 7s ease infinite;
-  }
-
-  @keyframes gradient-shift {
-    0% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
-    100% {
-      background-position: 0% 50%;
-    }
-  }
+  .skip { position: absolute; left: 1rem; top: -4rem; padding: 0.5rem 1rem; background: var(--surface); color: var(--text); z-index: 1; }
+  .skip:focus { top: 1rem; }
+  footer { display: flex; justify-content: space-between; margin-top: clamp(4rem, 9vw, 7rem); padding-block: 1.75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
 </style>
