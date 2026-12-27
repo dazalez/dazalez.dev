@@ -38,3 +38,5 @@ draft: true
 
 Con `draft: true` solo se ve en desarrollo. Para enlazar la traducción, usa el mismo nombre de archivo en `en/`
 o, si quieres una URL distinta en cada idioma, pon la misma `translationKey` en los dos archivos.
+
+Toda entrada publicada debe tener su traducción publicada: si falta, `npm run build` falla e indica cuál es.
