@@ -20,9 +20,11 @@ paths:
   Why: without `data-theme`, the system decides.
 - D3. Code blocks follow the same theme, through `defaultColor: 'light-dark()'` in `astro.config.mjs`.
   Why: original reason not recorded.
+- D4. Backgrounds are near white or near black, with at most a very soft green tint. Strong green is for accents: name, links, buttons, technologies, timeline and the contact block, the only large green area.
+  Why: green backgrounds took over the page.
 
 ## Traps
 - The script that restores the theme must stay inline in the `<head>`: later, the page would flash in the wrong theme.
 - `--green` does not change with the theme, so text on it uses `--deep`. For green text on the background, use `--accent`.
-- Project panels are dark in both themes; do not use `--text` or `--muted` on them.
+- Project cards need their border: in the light theme, the white screenshots blend into the page without it.
 - Styles in a component do not reach rendered Markdown: use `:global()` inside `.prose`.

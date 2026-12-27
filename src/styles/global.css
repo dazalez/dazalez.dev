@@ -2,12 +2,11 @@
   color-scheme: light dark;
   --green: #22cc71;
   --deep: #063620;
-  --bg: light-dark(#f7fcf9, #0a2a1c);
-  --surface: light-dark(#e8f6ed, #103828);
-  --panel: light-dark(#0b4a2d, #124731);
-  --text: light-dark(#0c3522, #e8f6ed);
-  --muted: light-dark(#476b58, #a3c7b2);
-  --line: light-dark(#cbe5d5, #225540);
+  --bg: light-dark(#f7fcf9, #0f1211);
+  --surface: light-dark(#eef6f1, #191e1b);
+  --text: light-dark(#0c3522, #e9efeb);
+  --muted: light-dark(#476b58, #a3b0a9);
+  --line: light-dark(#cbe5d5, #2c3430);
   --accent: light-dark(#08783d, #4fe093);
   --radius: 1rem;
   --radius-lg: 1.75rem;
