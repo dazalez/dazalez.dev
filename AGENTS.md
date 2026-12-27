@@ -23,7 +23,6 @@ Portfolio and blog of David González, in Spanish and English, for recruiters, c
 ## Commands
 - Run: `npm run dev` (http://localhost:4321, shows drafts)
 - Build: `npm run build`
-- Check these documents: `node "C:/Users/David/.claude/skills/develop/scripts/check-docs.mjs"`
 
 There are no tests and the build does not check types. Verify with the build and by looking at the affected pages in both languages.
 
